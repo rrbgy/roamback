@@ -3,24 +3,27 @@
 <style>
   body { background: #142D2A; color: #A8DCC0; font-family: sans-serif; }
   button { background: #A8DCC0; color: #142D2A; border: none; padding: 10px 16px; }
-</style>    
+  a { color: #A8DCC0; }
+</style>
 <body>
-  <h1>roamback: Report a lost cat</h1>
+  <h1>roamback</h1>
 
-  <p>Photo: <input type="file" id="photo" accept="image/*"></p>
-  <p>Cat name: <input id="name"></p>
-  <p>Description: <textarea id="description"></textarea></p>
-  <p>Last seen (area or cross streets): <input id="lastSeen"></p>
-  <p>Your phone: <input id="phone"></p>
-  <p>Status:
-    <select id="status">
+  <div id="form">
+    <p>Photo: <input type="file" id="photo" accept="image/*"></p>
+    <p>Cat name: <input id="name"></p>
+    <p>Description: <textarea id="description"></textarea></p>
+    <p>Last seen (area or cross streets): <input id="lastSeen"></p>
+    <p>Your phone: <input id="phone"></p>
+    <p>Status:
+      <select id="status">
         <option>LOST</option>
         <option>FOUND</option>
-    </select>
-  </p>
-  <button id="create">Create report</button>
-
-  <hr>
+      </select>
+    </p>
+    <button id="create">Create report</button>
+    <p><a id="link"></a></p>
+    <hr>
+  </div>
 
   <img id="showPhoto" width="250">
   <h2 id="showName"></h2>
@@ -28,73 +31,126 @@
   <p id="showLastSeen"></p>
   <p id="showPhone"></p>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const db = window.supabase.createClient(
+      "https://noyewwdglfvmmjnsxdqg.supabase.co",
+      "sb_publishable_mmvtrCCrRO7tDeyjiFfXRQ_S1pyaM8J"
+    );
 
-  let newPhoto = "";
+    let newPhoto = "";
 
-  document.getElementById("photo").onchange = function () {
-    let file = document.getElementById("photo").files[0];
-    if (!file) {
+    document.getElementById("photo").onchange = function () {
+      let file = document.getElementById("photo").files[0];
+      if (!file) {
         return;
-    }
-    let img = new Image();
-    img.onload = function () {
+      }
+      let img = new Image();
+      img.onload = function () {
         let canvas = document.createElement("canvas");
         canvas.width = 400;
         canvas.height = img.height * 400 / img.width;
         canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
         newPhoto = canvas.toDataURL("image/jpeg", 0.8);
-    };
-    img.src = URL.createObjectURL(file);
-  };
-
-  function showReport(report) {
-    document.getElementById("showName").textContent = report.status + ": " + report.name;
-    document.getElementById("showDescription").textContent = report.description;
-    document.getElementById("showLastSeen").textContent = "Last seen: " + report.lastSeen;
-    document.getElementById("showPhone").textContent = "Call or text: " + report.phone;
-  }
-
-  document.getElementById("create").onclick = function () {
-    let report = {
-      status: document.getElementById("status").value,
-      name: document.getElementById("name").value,
-      description: document.getElementById("description").value,
-      lastSeen: document.getElementById("lastSeen").value,
-      phone: document.getElementById("phone").value
+      };
+      img.src = URL.createObjectURL(file);
     };
 
-    if (report.name.trim() === "" || report.lastSeen.trim() === "" || report.phone.trim() === "") {
-      alert("Please fill in cat name, last seen and phone.");
-      return;
+    function showReport(report) {
+      document.getElementById("showName").textContent = report.status + ": " + report.name;
+      document.getElementById("showDescription").textContent = report.description;
+      document.getElementById("showLastSeen").textContent = "Last seen: " + report.lastSeen;
+      document.getElementById("showPhone").textContent = "Call or text: " + report.phone;
     }
 
-    localStorage.setItem("report", JSON.stringify(report));
-    showReport(report);
+    document.getElementById("create").onclick = async function () {
+      let report = {
+        status: document.getElementById("status").value,
+        name: document.getElementById("name").value,
+        description: document.getElementById("description").value,
+        lastSeen: document.getElementById("lastSeen").value,
+        phone: document.getElementById("phone").value
+      };
 
-    if (newPhoto !== "") {
+      if (report.name.trim() === "" || report.lastSeen.trim() === "" || report.phone.trim() === "") {
+        alert("Please fill in cat name, last seen and phone.");
+        return;
+      }
+
+      localStorage.setItem("report", JSON.stringify(report));
+      showReport(report);
+
+      if (newPhoto !== "") {
         localStorage.setItem("photo", newPhoto);
         document.getElementById("showPhoto").src = newPhoto;
-    }
-  };
+      }
 
-  let saved = localStorage.getItem("report");
-  if (saved) {
-    let old = JSON.parse(saved);
-    if (!old.status) {
-      old.status = "LOST";
+      let result = await db.from("reports").insert({
+        status: report.status,
+        name: report.name,
+        description: report.description,
+        last_seen: report.lastSeen,
+        phone: report.phone,
+        photo: localStorage.getItem("photo")
+      }).select().single();
+
+      if (result.error) {
+        alert("Could not create link: " + result.error.message);
+        return;
+      }
+
+      let url = window.location.href.split("?")[0] + "?id=" + result.data.id;
+      document.getElementById("link").textContent = url;
+      document.getElementById("link").href = url;
+    };
+
+    async function loadShared(id) {
+      document.getElementById("form").style.display = "none";
+
+      let result = await db.from("reports").select().eq("id", id).single();
+
+      if (result.error) {
+        document.getElementById("showName").textContent = "Report not found";
+        return;
+      }
+
+      let row = result.data;
+      showReport({
+        status: row.status,
+        name: row.name,
+        description: row.description,
+        lastSeen: row.last_seen,
+        phone: row.phone
+      });
+      if (row.photo) {
+        document.getElementById("showPhoto").src = row.photo;
+      }
     }
-    showReport(old);
-    document.getElementById("status").value = old.status;
-    document.getElementById("name").value = old.name;
-    document.getElementById("description").value = old.description;
-    document.getElementById("lastSeen").value = old.lastSeen;
-    document.getElementById("phone").value = old.phone;
-  }
-  let savedPhoto = localStorage.getItem("photo");
-  if (savedPhoto) {
-    document.getElementById("showPhoto").src = savedPhoto;
-  }
-</script>
+
+    let id = new URLSearchParams(window.location.search).get("id");
+
+    if (id) {
+      loadShared(id);
+    } else {
+      let saved = localStorage.getItem("report");
+      if (saved) {
+        let old = JSON.parse(saved);
+        if (!old.status) {
+          old.status = "LOST";
+        }
+        showReport(old);
+        document.getElementById("status").value = old.status;
+        document.getElementById("name").value = old.name;
+        document.getElementById("description").value = old.description;
+        document.getElementById("lastSeen").value = old.lastSeen;
+        document.getElementById("phone").value = old.phone;
+      }
+
+      let savedPhoto = localStorage.getItem("photo");
+      if (savedPhoto) {
+        document.getElementById("showPhoto").src = savedPhoto;
+      }
+    }
+  </script>
 </body>
 </html>
