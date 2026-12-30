@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<style>
+  body { background: #142D2A; color: #A8DCC0; font-family: sans-serif; }
+  button { background: #A8DCC0; color: #142D2A; border: none; padding: 10px 16px; }
+</style>    
+<body>
+  <h1>roamback: Report a lost cat</h1>
+
+  <p>Photo: <input type="file" id="photo" accept="image/*"></p>
+  <p>Cat name: <input id="name"></p>
+  <p>Description: <textarea id="description"></textarea></p>
+  <p>Last seen (area or cross streets): <input id="lastSeen"></p>
+  <p>Your phone: <input id="phone"></p>
+  <button id="create">Create report</button>
+
+  <hr>
+
+  <img id="showPhoto" width="250">
+  <h2 id="showName"></h2>
+  <p id="showDescription"></p>
+  <p id="showLastSeen"></p>
+  <p id="showPhone"></p>
+
+  <script>
+  function showReport(report) {
+    document.getElementById("showName").textContent = "LOST: " + report.name;
+    document.getElementById("showDescription").textContent = report.description;
+    document.getElementById("showLastSeen").textContent = "Last seen: " + report.lastSeen;
+    document.getElementById("showPhone").textContent = "Call or text: " + report.phone;
+  }
+
+  document.getElementById("create").onclick = function () {
+    let report = {
+      name: document.getElementById("name").value,
+      description: document.getElementById("description").value,
+      lastSeen: document.getElementById("lastSeen").value,
+      phone: document.getElementById("phone").value
+    };
+
+    if (report.name.trim() === "" || report.lastSeen.trim() === "" || report.phone.trim() === "") {
+        alert("Please fill in cat name, last seen and phone.");
+        return;
+    }
+    localStorage.setItem("report", JSON.stringify(report));
+    showReport(report);
+
+    let file = document.getElementById("photo").files[0];
+    if (file) {
+      document.getElementById("showPhoto").src = URL.createObjectURL(file);
+    }
+  };
+
+  let saved = localStorage.getItem("report");
+  if (saved) {
+    showReport(JSON.parse(saved));
+    let old = JSON.parse(saved);
+    document.getElementById("name").value = old.name;
+    document.getElementById("description").value = old.description;
+    document.getElementById("lastSeen").value = old.lastSeen;
+    document.getElementById("phone").value = old.phone;
+  }
+</script>
+</body>
+</html>
