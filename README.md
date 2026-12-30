@@ -10,10 +10,28 @@ My cat was missing for 8 days. Posting and checking many apps and pages was exha
 
 Owners have to post, check and update the same report in many separate places.
 
-## Planned features
+## Live site
 
-* [X] Report form with a preview
-* [X] Save reports
-* [ ] A link for each report
-* [ ] Neighbors can send a sighting
-* [X] Update the status
+https://rrbgy.github.io/roamback/
+
+## Features
+
+* Report a lost cat with a photo
+* Share it with a link
+* Update lost or found status
+* Neighbors can send sightings
+* Printable flyer with a QR code
+
+## Built with
+
+React, Vite, Supabase and GitHub Actions
+
+## Run it locally
+
+In the web folder, run `npm install` and then `npm run dev`.
+
+## Known limits
+
+* Anyone with a link can see the phone number and add sightings
+* Status can only be changed from the browser that made the report
+* Each new report makes a new link
