@@ -29,6 +29,25 @@
   <p id="showPhone"></p>
 
   <script>
+
+  let newPhoto = "";
+
+  document.getElementById("photo").onchange = function () {
+    let file = document.getElementById("photo").files[0];
+    if (!file) {
+        return;
+    }
+    let img = new Image();
+    img.onload = function () {
+        let canvas = document.createElement("canvas");
+        canvas.width = 400;
+        canvas.height = img.height * 400 / img.width;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        newPhoto = canvas.toDataURL("image/jpeg", 0.8);
+    };
+    img.src = URL.createObjectURL(file);
+  };
+
   function showReport(report) {
     document.getElementById("showName").textContent = report.status + ": " + report.name;
     document.getElementById("showDescription").textContent = report.description;
@@ -53,9 +72,9 @@
     localStorage.setItem("report", JSON.stringify(report));
     showReport(report);
 
-    let file = document.getElementById("photo").files[0];
-    if (file) {
-      document.getElementById("showPhoto").src = URL.createObjectURL(file);
+    if (newPhoto !== "") {
+        localStorage.setItem("photo", newPhoto);
+        document.getElementById("showPhoto").src = newPhoto;
     }
   };
 
@@ -71,6 +90,10 @@
     document.getElementById("description").value = old.description;
     document.getElementById("lastSeen").value = old.lastSeen;
     document.getElementById("phone").value = old.phone;
+  }
+  let savedPhoto = localStorage.getItem("photo");
+  if (savedPhoto) {
+    document.getElementById("showPhoto").src = savedPhoto;
   }
 </script>
 </body>
