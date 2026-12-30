@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { db } from './supabase.js'
 import ReportCard from './ReportCard.jsx'
+import Sightings from './Sightings.jsx'
 
 function SharedReport({ id }) {
   const [report, setReport] = useState(null)
@@ -30,6 +31,7 @@ function SharedReport({ id }) {
     <div>
       <h1>roamback</h1>
       {report ? <ReportCard report={report} photo={report.photo} /> : <p>{message}</p>}
+      {report && <Sightings id={id} />}      
     </div>
   )
 }
