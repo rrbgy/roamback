@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <h1>Report a lost cat</h1>
+
+  <p>Photo: <input type="file" id="photo" accept="image/*"></p>
+  <p>Cat name: <input id="name"></p>
+  <p>Description: <textarea id="description"></textarea></p>
+  <p>Last seen (area or cross streets): <input id="lastSeen"></p>
+  <p>Your phone: <input id="phone"></p>
+  <button id="create">Create report</button>
+
+  <hr>
+
+  <img id="showPhoto" width="250">
+  <h2 id="showName"></h2>
+  <p id="showDescription"></p>
+  <p id="showLastSeen"></p>
+  <p id="showPhone"></p>
+
+  <script>
+    document.getElementById("create").onclick = function () {
+      document.getElementById("showName").textContent = "LOST: " + document.getElementById("name").value;
+      document.getElementById("showDescription").textContent = document.getElementById("description").value;
+      document.getElementById("showLastSeen").textContent = "Last seen: " + document.getElementById("lastSeen").value;
+      document.getElementById("showPhone").textContent = "Call or text: " + document.getElementById("phone").value;
+
+      let file = document.getElementById("photo").files[0];
+      if (file) {
+        document.getElementById("showPhoto").src = URL.createObjectURL(file);
+      }
+    };
+  </script>
+</body>
+</html>
