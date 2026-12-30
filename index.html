@@ -38,6 +38,10 @@
       phone: document.getElementById("phone").value
     };
 
+    if (report.name.trim() === "" || report.lastSeen.trim() === "" || report.phone.trim() === "") {
+        alert("Please fill in cat name, last seen and phone.");
+        return;
+    }
     localStorage.setItem("report", JSON.stringify(report));
     showReport(report);
 
