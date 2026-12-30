@@ -12,8 +12,8 @@ Owners have to post, check and update the same report in many separate places.
 
 ## Planned features
 
-* [ ] Report form with a preview
-* [ ] Save reports
+* [X] Report form with a preview
+* [X] Save reports
 * [ ] A link for each report
 * [ ] Neighbors can send a sighting
 * [ ] Update the status
