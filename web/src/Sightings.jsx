@@ -40,7 +40,7 @@ function Sightings({ id }) {
   }
 
   return (
-    <div>
+    <div className="no-print">
       <h3>Seen this cat?</h3>
       <p>Where: <input value={place} onChange={(e) => setPlace(e.target.value)} /></p>
       <p>When: <input value={seenWhen} onChange={(e) => setSeenWhen(e.target.value)} /></p>

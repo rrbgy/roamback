@@ -1,3 +1,12 @@
 body { background: #142D2A; color: #A8DCC0; font-family: sans-serif; }
 button { background: #A8DCC0; color: #142D2A; border: none; padding: 10px 16px; }
 a { color: #A8DCC0; }
+.qr { background: white; padding: 10px; display: inline-block; }
+
+@media print {
+  body { background: white; color: black; }
+  .no-print { display: none; }
+  body { margin: 0; }
+  h1, h2, p { margin: 6px 0; }
+  img { width: auto; max-width: 250px; max-height: 300px; }
+}
