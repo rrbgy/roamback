@@ -31,6 +31,15 @@
   <p id="showLastSeen"></p>
   <p id="showPhone"></p>
 
+  <div id="sightings" style="display: none">
+    <h3>Seen this cat?</h3>
+    <p>Where: <input id="place"></p>
+    <p>When: <input id="seenWhen"></p>
+    <p>Note: <input id="note"></p>
+    <button id="sendSighting">Send sighting</button>
+    <ul id="sightingList"></ul>
+    </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const db = window.supabase.createClient(
@@ -127,10 +136,55 @@
       }
     }
 
+    async function showSightings(reportId) {
+        let result = await db.from("sightings").select().eq("report_id", reportId).order("created_at");
+        if (result.error) {
+            return;
+        }
+        let list = document.getElementById("sightingList");
+        list.textContent = "";
+        for (let i = 0; i < result.data.length; i++) {
+            let sighting = result.data[i];
+            let item = document.createElement("li");
+            item.textContent = sighting.place + ", " + sighting.seen_when + ". " + sighting.note;
+            list.appendChild(item);
+        }
+    }
+
+    document.getElementById("sendSighting").onclick = async function () {
+        let place = document.getElementById("place").value;
+        let seenWhen = document.getElementById("seenWhen").value;
+        let note = document.getElementById("note").value;
+
+        if (place.trim() === "" || seenWhen.trim() === "") {
+            alert("Please fill in where and when.");
+            return;
+        }
+
+        let result = await db.from("sightings").insert({
+            report_id: id,
+            place: place,
+            seen_when: seenWhen,
+            note: note
+        });
+
+        if (result.error) {
+            alert("Could not send: " + result.error.message);
+            return;
+        }
+
+        document.getElementById("place").value = "";
+        document.getElementById("seenWhen").value = "";
+        document.getElementById("note").value = "";
+        showSightings(id);
+    };
+
     let id = new URLSearchParams(window.location.search).get("id");
 
     if (id) {
       loadShared(id);
+      document.getElementById("sightings").style.display = "block";
+      showSightings(id);
     } else {
       let saved = localStorage.getItem("report");
       if (saved) {
