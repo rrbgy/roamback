@@ -12,6 +12,12 @@
   <p>Description: <textarea id="description"></textarea></p>
   <p>Last seen (area or cross streets): <input id="lastSeen"></p>
   <p>Your phone: <input id="phone"></p>
+  <p>Status:
+    <select id="status">
+        <option>LOST</option>
+        <option>FOUND</option>
+    </select>
+  </p>
   <button id="create">Create report</button>
 
   <hr>
@@ -24,7 +30,7 @@
 
   <script>
   function showReport(report) {
-    document.getElementById("showName").textContent = "LOST: " + report.name;
+    document.getElementById("showName").textContent = report.status + ": " + report.name;
     document.getElementById("showDescription").textContent = report.description;
     document.getElementById("showLastSeen").textContent = "Last seen: " + report.lastSeen;
     document.getElementById("showPhone").textContent = "Call or text: " + report.phone;
@@ -32,6 +38,7 @@
 
   document.getElementById("create").onclick = function () {
     let report = {
+      status: document.getElementById("status").value,
       name: document.getElementById("name").value,
       description: document.getElementById("description").value,
       lastSeen: document.getElementById("lastSeen").value,
@@ -39,9 +46,10 @@
     };
 
     if (report.name.trim() === "" || report.lastSeen.trim() === "" || report.phone.trim() === "") {
-        alert("Please fill in cat name, last seen and phone.");
-        return;
+      alert("Please fill in cat name, last seen and phone.");
+      return;
     }
+
     localStorage.setItem("report", JSON.stringify(report));
     showReport(report);
 
@@ -53,8 +61,12 @@
 
   let saved = localStorage.getItem("report");
   if (saved) {
-    showReport(JSON.parse(saved));
     let old = JSON.parse(saved);
+    if (!old.status) {
+      old.status = "LOST";
+    }
+    showReport(old);
+    document.getElementById("status").value = old.status;
     document.getElementById("name").value = old.name;
     document.getElementById("description").value = old.description;
     document.getElementById("lastSeen").value = old.lastSeen;
