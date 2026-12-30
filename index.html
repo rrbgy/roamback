@@ -54,6 +54,11 @@
   let saved = localStorage.getItem("report");
   if (saved) {
     showReport(JSON.parse(saved));
+    let old = JSON.parse(saved);
+    document.getElementById("name").value = old.name;
+    document.getElementById("description").value = old.description;
+    document.getElementById("lastSeen").value = old.lastSeen;
+    document.getElementById("phone").value = old.phone;
   }
 </script>
 </body>
