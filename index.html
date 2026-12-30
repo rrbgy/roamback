@@ -23,17 +23,34 @@
   <p id="showPhone"></p>
 
   <script>
-    document.getElementById("create").onclick = function () {
-      document.getElementById("showName").textContent = "LOST: " + document.getElementById("name").value;
-      document.getElementById("showDescription").textContent = document.getElementById("description").value;
-      document.getElementById("showLastSeen").textContent = "Last seen: " + document.getElementById("lastSeen").value;
-      document.getElementById("showPhone").textContent = "Call or text: " + document.getElementById("phone").value;
+  function showReport(report) {
+    document.getElementById("showName").textContent = "LOST: " + report.name;
+    document.getElementById("showDescription").textContent = report.description;
+    document.getElementById("showLastSeen").textContent = "Last seen: " + report.lastSeen;
+    document.getElementById("showPhone").textContent = "Call or text: " + report.phone;
+  }
 
-      let file = document.getElementById("photo").files[0];
-      if (file) {
-        document.getElementById("showPhoto").src = URL.createObjectURL(file);
-      }
+  document.getElementById("create").onclick = function () {
+    let report = {
+      name: document.getElementById("name").value,
+      description: document.getElementById("description").value,
+      lastSeen: document.getElementById("lastSeen").value,
+      phone: document.getElementById("phone").value
     };
-  </script>
+
+    localStorage.setItem("report", JSON.stringify(report));
+    showReport(report);
+
+    let file = document.getElementById("photo").files[0];
+    if (file) {
+      document.getElementById("showPhoto").src = URL.createObjectURL(file);
+    }
+  };
+
+  let saved = localStorage.getItem("report");
+  if (saved) {
+    showReport(JSON.parse(saved));
+  }
+</script>
 </body>
 </html>
