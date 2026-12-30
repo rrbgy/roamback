@@ -21,6 +21,7 @@
       </select>
     </p>
     <button id="create">Create report</button>
+    <button id="updateStatus">Update status on my link</button>
     <p><a id="link"></a></p>
     <hr>
   </div>
@@ -111,6 +112,12 @@
       let url = window.location.href.split("?")[0] + "?id=" + result.data.id;
       document.getElementById("link").textContent = url;
       document.getElementById("link").href = url;
+      let code = crypto.randomUUID();
+      let codeResult = await db.from("report_codes").insert({ report_id: result.data.id, code: code });
+      if (!codeResult.error) {
+        localStorage.setItem("reportId", result.data.id);
+        localStorage.setItem("ownerCode", code);
+}
     };
 
     async function loadShared(id) {
@@ -177,6 +184,20 @@
         document.getElementById("seenWhen").value = "";
         document.getElementById("note").value = "";
         showSightings(id);
+    };
+
+    document.getElementById("updateStatus").onclick = async function () {
+        let result = await db.rpc("change_status", {
+            target_id: localStorage.getItem("reportId"),
+            owner_code: localStorage.getItem("ownerCode"),
+            new_status: document.getElementById("status").value
+        });
+
+        if (result.error || result.data !== true) {
+            alert("Could not update the status.");
+            return;
+        }
+        alert("Status updated on your link.");
     };
 
     let id = new URLSearchParams(window.location.search).get("id");
