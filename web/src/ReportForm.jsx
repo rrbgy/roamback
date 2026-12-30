@@ -1,6 +1,7 @@
-function ReportForm({ form, setForm, onSave }) {
+function ReportForm({ form, setForm, onSave, onPhoto }) {
   return (
     <div>
+      <p>Photo: <input type="file" accept="image/*" onChange={onPhoto} /></p>
       <p>Cat name: <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></p>
       <p>Description: <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></p>
       <p>Last seen: <input value={form.lastSeen} onChange={(e) => setForm({ ...form, lastSeen: e.target.value })} /></p>

@@ -19,7 +19,8 @@ function SharedReport({ id }) {
         name: row.name,
         description: row.description,
         lastSeen: row.last_seen,
-        phone: row.phone
+        phone: row.phone,
+        photo: row.photo
       })
     }
     load()
@@ -28,7 +29,7 @@ function SharedReport({ id }) {
   return (
     <div>
       <h1>roamback</h1>
-      {report ? <ReportCard report={report} /> : <p>{message}</p>}
+      {report ? <ReportCard report={report} photo={report.photo} /> : <p>{message}</p>}
     </div>
   )
 }

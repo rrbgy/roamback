@@ -15,6 +15,24 @@ function App() {
   const id = new URLSearchParams(window.location.search).get('id')
   const link = window.location.origin + window.location.pathname + '?id=' + reportId
 
+  const [photo, setPhoto] = useState(localStorage.getItem('photo'))
+
+  function handlePhoto(e) {
+    const file = e.target.files[0]
+    if (!file) {
+      return
+    }
+    const img = new Image()
+    img.onload = function () {
+      const canvas = document.createElement('canvas')
+      canvas.width = 400
+      canvas.height = img.height * 400 / img.width
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
+      setPhoto(canvas.toDataURL('image/jpeg', 0.8))
+    }
+    img.src = URL.createObjectURL(file)
+  }  
+
   async function save() {
     if (form.name.trim() === '' || form.lastSeen.trim() === '' || form.phone.trim() === '') {
       alert('Please fill in cat name, last seen and phone.')
@@ -22,13 +40,17 @@ function App() {
     }
     localStorage.setItem('report', JSON.stringify(form))
     setReport(form)
+    if (photo) {
+      localStorage.setItem('photo', photo)
+    }
 
     const result = await db.from('reports').insert({
       status: form.status,
       name: form.name,
       description: form.description,
       last_seen: form.lastSeen,
-      phone: form.phone
+      phone: form.phone,
+      photo: photo
     }).select().single()
 
     if (result.error) {
@@ -65,7 +87,7 @@ function App() {
   return (
     <div>
       <h1>roamback</h1>
-      <ReportForm form={form} setForm={setForm} onSave={save} />
+      <ReportForm form={form} setForm={setForm} onSave={save} onPhoto={handlePhoto} />
       {reportId && (
         <div>
           <p><button onClick={updateStatus}>Update status on my link</button></p>
@@ -73,7 +95,7 @@ function App() {
         </div>
       )}
       <hr />
-      {report && <ReportCard report={report} />}
+      {report && <ReportCard report={report} photo={photo} />}
     </div>
   )
 }
