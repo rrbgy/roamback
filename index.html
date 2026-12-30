@@ -4,6 +4,12 @@
   body { background: #142D2A; color: #A8DCC0; font-family: sans-serif; }
   button { background: #A8DCC0; color: #142D2A; border: none; padding: 10px 16px; }
   a { color: #A8DCC0; }
+  #qr { background: white; padding: 10px; display: inline-block; }
+
+  @media print {
+    body { background: white; color: black; }
+    #sightings, #print { display: none !important; }
+  }
 </style>
 <body>
   <h1>roamback</h1>
@@ -32,6 +38,12 @@
   <p id="showLastSeen"></p>
   <p id="showPhone"></p>
 
+  <div id="flyer" style="display: none">
+    <p>Scan to report a sighting</p>
+    <div id="qr"></div>
+    <p><button id="print">Print flyer</button></p>
+  </div>
+
   <div id="sightings" style="display: none">
     <h3>Seen this cat?</h3>
     <p>Where: <input id="place"></p>
@@ -42,6 +54,7 @@
     </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
     const db = window.supabase.createClient(
       "https://noyewwdglfvmmjnsxdqg.supabase.co",
@@ -141,6 +154,11 @@
       if (row.photo) {
         document.getElementById("showPhoto").src = row.photo;
       }
+      document.getElementById("flyer").style.display = "block";
+      new QRCode(document.getElementById("qr"), window.location.href);
+      document.getElementById("print").onclick = function () {
+        window.print();
+};
     }
 
     async function showSightings(reportId) {
